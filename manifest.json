@@ -1,0 +1,24 @@
+{
+  "name": "Wyzwanie Pompek 365",
+  "short_name": "Pompki 365",
+  "description": "365-dniowe wyzwanie pompek (66 795 powtórzeń) z wieloseriowym licznikiem, edycją dni i rankingiem.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0c",
+  "theme_color": "#0a0a0c",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
