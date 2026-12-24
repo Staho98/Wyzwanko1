@@ -1,7 +1,7 @@
 {
   "name": "Wyzwanie Pompek 365",
   "short_name": "Pompki 365",
-  "description": "365-dniowe wyzwanie pompek (66 795 powtórzeń) z wieloseriowym licznikiem, edycją dni i rankingiem.",
+  "description": "365-dniowe wyzwanie pompek (66 795 powtórzeń) z wieloseriowym licznikiem, dniami przerwy, edycją dni i eksportem postępu.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",

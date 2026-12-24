@@ -23,6 +23,9 @@
       --green-dim: rgba(34, 197, 94, 0.14);
       --amber: #f59e0b;
       --amber-dim: rgba(245, 158, 11, 0.14);
+      --slate: #64748b;
+      --slate-light: #94a3b8;
+      --slate-dim: rgba(100, 116, 139, 0.18);
       --danger: #ef4444;
     }
 
@@ -42,7 +45,6 @@
       margin: 0 auto;
     }
 
-    /* Cards */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -90,7 +92,6 @@
       cursor: pointer;
     }
 
-    /* Global Progress */
     .progress-top {
       display: flex;
       justify-content: space-between;
@@ -154,7 +155,13 @@
       margin-top: 2px;
     }
 
-    /* Today / Current Day */
+    .rest-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--slate-light);
+      margin-top: 8px;
+    }
+
     .day-header {
       display: flex;
       justify-content: space-between;
@@ -180,9 +187,7 @@
       color: var(--text);
     }
 
-    .day-count-big span {
-      color: var(--green-light);
-    }
+    .day-count-big span { color: var(--green-light); }
 
     .day-sub {
       text-align: center;
@@ -191,7 +196,6 @@
       margin-bottom: 14px;
     }
 
-    /* Series chips */
     .series-list {
       display: flex;
       flex-wrap: wrap;
@@ -223,7 +227,6 @@
       line-height: 1;
     }
 
-    /* Quick buttons */
     .quick-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -258,6 +261,16 @@
     .btn-primary:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .btn-rest {
+      background: var(--slate-dim);
+      color: var(--slate-light);
+      border-color: rgba(148, 163, 184, 0.35);
+      width: 100%;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      padding: 11px;
     }
 
     .btn-secondary {
@@ -295,7 +308,6 @@
 
     input:focus { border-color: var(--green); }
 
-    /* Tabs */
     .tabs {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -323,7 +335,6 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.35);
     }
 
-    /* 365 Grid */
     .grid-365 {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
@@ -360,18 +371,23 @@
       color: var(--amber);
     }
 
+    .day-cell.rest {
+      background: var(--slate-dim);
+      border-color: var(--slate);
+      color: var(--slate-light);
+    }
+
     .day-cell.current {
       border: 2px solid var(--green-light);
       color: var(--text);
     }
 
     .day-cell small {
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       font-weight: 600;
       margin-top: 1px;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -408,7 +424,7 @@
     .hidden { display: none !important; }
     .legend {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       font-size: 0.72rem;
       color: var(--muted);
       margin-bottom: 10px;
@@ -476,9 +492,10 @@
           </div>
           <div class="stat-box">
             <div class="stat-val" id="statDays">0 / 365</div>
-            <div class="stat-lbl">Dni</div>
+            <div class="stat-lbl">Aktywne dni</div>
           </div>
         </div>
+        <div class="rest-note hidden" id="restNote"></div>
       </div>
 
       <!-- Current Day Card -->
@@ -508,6 +525,7 @@
         </div>
 
         <button class="btn btn-primary" id="saveDayBtn" onclick="saveCurrentDay()" disabled>Zapisz dzień</button>
+        <button class="btn btn-rest" onclick="markTodayAsRest()">⏸ Dzień przerwy (0 pompek — cel przechodzi dalej)</button>
       </div>
 
       <!-- Tabs: Grid / Backup -->
@@ -520,6 +538,7 @@
         <div class="legend">
           <span><span class="dot" style="background:var(--green);"></span>Cel / Nadwyżka</span>
           <span><span class="dot" style="background:var(--amber);"></span>Częściowo</span>
+          <span><span class="dot" style="background:var(--slate);"></span>Przerwa (0)</span>
           <span><span class="dot" style="border:2px solid var(--green-light);"></span>Aktualny</span>
         </div>
         <div class="grid-365" id="grid365"></div>
@@ -527,7 +546,7 @@
 
       <div id="tabSync" class="card hidden">
         <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
-          Twoje wyniki zapisują się automatycznie w pamięci telefonu. Możesz wyeksportować je jako kod lub plik kopii zapasowej, aby przenieść postęp albo pokazać wynik przyjacielowi.
+          Twoje wyniki (wraz z dniami przerwy) zapisują się automatycznie w pamięci telefonu. Możesz wyeksportować je jako kod, aby przenieść postęp lub pokazać wynik przyjacielowi.
         </p>
         <div style="display:flex; flex-direction:column; gap:8px;">
           <button class="btn btn-secondary" onclick="exportProgress()">📤 Eksportuj postęp (kopiuj kod)</button>
@@ -552,7 +571,8 @@
         <input type="number" id="editTotalInput" min="0" max="5000" placeholder="Ustaw nową sumę dnia...">
         <button class="btn" onclick="editSetTotal()">Ustaw</button>
       </div>
-      <div style="display:flex; gap:8px; margin-top: 10px;">
+      <button class="btn btn-rest" style="margin-top:0; margin-bottom:10px;" onclick="markEditedDayAsRest()">⏸ Oznacz jako dzień przerwy (0 pompek)</button>
+      <div style="display:flex; gap:8px;">
         <button class="btn btn-danger" onclick="clearEditedDay()">Wyzeruj</button>
         <button class="btn btn-secondary" onclick="closeEditModal()">Anuluj</button>
         <button class="btn btn-primary" style="width:auto; flex:1; padding:10px;" onclick="saveEditedDay()">Zapisz</button>
@@ -568,7 +588,8 @@
     let state = {
       nick: '',
       room: 'ROK365',
-      days: {}, // { "1": [1], "2": [2], "30": [15, 15] }
+      days: {},      // { "1": [1], "2": [2], "30": [15, 15] }
+      restDays: {},  // { "5": true } -> day skipped with 0 push-ups
       draftSets: []
     };
 
@@ -583,6 +604,7 @@
           state = { ...state, ...parsed };
           if (!Array.isArray(state.draftSets)) state.draftSets = [];
           if (!state.days) state.days = {};
+          if (!state.restDays) state.restDays = {};
         }
       } catch (e) {}
     }
@@ -593,15 +615,29 @@
       } catch (e) {}
     }
 
-    function getCurrentDayNumber() {
+    function sumArr(arr) {
+      return (arr || []).reduce((a, b) => a + Number(b || 0), 0);
+    }
+
+    // Current calendar slot in the 365 grid (first day with neither push-ups nor rest marker)
+    function getCurrentDaySlot() {
       for (let d = 1; d <= TOTAL_DAYS; d++) {
-        if (!state.days[d] || sumArr(state.days[d]) === 0) return d;
+        const hasReps = state.days[d] && sumArr(state.days[d]) > 0;
+        const isRest = !!state.restDays[d];
+        if (!hasReps && !isRest) return d;
       }
       return TOTAL_DAYS;
     }
 
-    function sumArr(arr) {
-      return (arr || []).reduce((a, b) => a + Number(b || 0), 0);
+    // Target push-ups for the current active day: count of previously completed (non-rest) days + 1
+    function getTargetForSlot(slot) {
+      let activeBefore = 0;
+      for (let d = 1; d < slot; d++) {
+        if (!state.restDays[d] && state.days[d] && sumArr(state.days[d]) > 0) {
+          activeBefore++;
+        }
+      }
+      return activeBefore + 1;
     }
 
     function saveProfile() {
@@ -651,11 +687,24 @@
     function saveCurrentDay() {
       const sum = sumArr(state.draftSets);
       if (sum <= 0) return;
-      const day = getCurrentDayNumber();
-      state.days[day] = [...state.draftSets];
+      const slot = getCurrentDaySlot();
+      delete state.restDays[slot];
+      state.days[slot] = [...state.draftSets];
       state.draftSets = [];
       persistState();
       render();
+    }
+
+    function markTodayAsRest() {
+      const slot = getCurrentDaySlot();
+      const target = getTargetForSlot(slot);
+      if (confirm(`Oznaczyć dzień ${slot} jako dzień przerwy (0 pompek)? Cel (${target} powt.) przejdzie na kolejny dzień.`)) {
+        delete state.days[slot];
+        state.restDays[slot] = true;
+        state.draftSets = [];
+        persistState();
+        render();
+      }
     }
 
     function switchTab(tab) {
@@ -669,8 +718,11 @@
       editingDay = day;
       const existing = state.days[day] ? [...state.days[day]] : [];
       editDraftSets = existing;
+      const target = getTargetForSlot(day);
       document.getElementById('editModalTitle').textContent = `Edytuj dzień ${day}`;
-      document.getElementById('editModalSub').textContent = `Cel dnia: ${day} powtórzeń`;
+      document.getElementById('editModalSub').textContent = state.restDays[day]
+        ? `Obecnie: dzień przerwy (0 pompek). Cel, jeśli ćwiczysz: ${target}.`
+        : `Cel dnia: ${target} powtórzeń`;
       document.getElementById('editTotalInput').value = sumArr(editDraftSets) || '';
       renderEditSets();
       document.getElementById('editModal').classList.add('open');
@@ -717,9 +769,19 @@
       }
     }
 
+    function markEditedDayAsRest() {
+      if (editingDay === null) return;
+      delete state.days[editingDay];
+      state.restDays[editingDay] = true;
+      persistState();
+      closeEditModal();
+      render();
+    }
+
     function clearEditedDay() {
       if (editingDay === null) return;
       delete state.days[editingDay];
+      delete state.restDays[editingDay];
       persistState();
       closeEditModal();
       render();
@@ -730,7 +792,9 @@
       const sum = sumArr(editDraftSets);
       if (sum <= 0) {
         delete state.days[editingDay];
+        delete state.restDays[editingDay];
       } else {
+        delete state.restDays[editingDay];
         state.days[editingDay] = [...editDraftSets];
       }
       persistState();
@@ -756,6 +820,7 @@
         const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
         if (parsed && parsed.days) {
           state = { ...state, ...parsed };
+          if (!state.restDays) state.restDays = {};
           persistState();
           render();
           alert('Postęp został wczytany!');
@@ -766,8 +831,9 @@
     }
 
     function resetAll() {
-      if (confirm('Czy na pewno chcesz wyzerować wszystkie zapisane dni?')) {
+      if (confirm('Czy na pewno chcesz wyzerować wszystkie zapisane dni (wraz z dniami przerwy)?')) {
         state.days = {};
+        state.restDays = {};
         state.draftSets = [];
         persistState();
         render();
@@ -776,12 +842,17 @@
 
     function renderGlobal() {
       let totalDone = 0;
-      let daysCompleted = 0;
+      let activeDays = 0;
+      let restCount = 0;
       for (let d = 1; d <= TOTAL_DAYS; d++) {
+        if (state.restDays[d]) {
+          restCount++;
+          continue;
+        }
         const s = sumArr(state.days[d]);
         if (s > 0) {
           totalDone += s;
-          daysCompleted++;
+          activeDays++;
         }
       }
       const left = Math.max(0, TOTAL_GOAL - totalDone);
@@ -791,20 +862,29 @@
       document.getElementById('globalBar').style.width = pct + '%';
       document.getElementById('statDone').textContent = totalDone.toLocaleString('pl-PL');
       document.getElementById('statLeft').textContent = left.toLocaleString('pl-PL');
-      document.getElementById('statDays').textContent = `${daysCompleted} / ${TOTAL_DAYS}`;
+      document.getElementById('statDays').textContent = `${activeDays} / ${TOTAL_DAYS}`;
+
+      const note = document.getElementById('restNote');
+      if (restCount > 0) {
+        note.classList.remove('hidden');
+        note.textContent = `⏸ Dni przerwy (0 pompek): ${restCount}`;
+      } else {
+        note.classList.add('hidden');
+      }
     }
 
     function renderToday() {
-      const day = getCurrentDayNumber();
+      const slot = getCurrentDaySlot();
+      const target = getTargetForSlot(slot);
       const draftSum = sumArr(state.draftSets);
-      document.getElementById('todayTitle').textContent = `Dzień ${day}`;
-      document.getElementById('todayTargetBadge').textContent = `Cel: ${day}`;
-      document.getElementById('todayTargetNum').textContent = day;
+      document.getElementById('todayTitle').textContent = `Dzień ${slot}`;
+      document.getElementById('todayTargetBadge').textContent = `Cel: ${target}`;
+      document.getElementById('todayTargetNum').textContent = target;
       document.getElementById('draftTotal').textContent = draftSum;
 
       const list = document.getElementById('seriesList');
       if (state.draftSets.length === 0) {
-        list.innerHTML = '<span style="color:var(--muted); font-size:0.82rem;">Kliknij przycisk poniżej, aby dodać pierwszą serię</span>';
+        list.innerHTML = '<span style="color:var(--muted); font-size:0.82rem;">Dodaj pierwszą serię albo oznacz dzień przerwy poniżej</span>';
       } else {
         list.innerHTML = state.draftSets.map((s, i) => `
           <span class="series-chip">${s} <button onclick="removeDraftSet(${i})">✕</button></span>
@@ -812,7 +892,7 @@
       }
 
       document.getElementById('saveDayBtn').disabled = draftSum <= 0;
-      const diff = draftSum - day;
+      const diff = draftSum - target;
       const sub = document.getElementById('todaySub');
       if (draftSum === 0) sub.textContent = 'Dodaj serie z dzisiejszego dnia';
       else if (diff === 0) sub.textContent = 'Idealnie! Cel dnia osiągnięty.';
@@ -821,20 +901,25 @@
     }
 
     function renderGrid() {
-      const cur = getCurrentDayNumber();
+      const cur = getCurrentDaySlot();
       const grid = document.getElementById('grid365');
       let html = '';
       for (let d = 1; d <= TOTAL_DAYS; d++) {
+        const isRest = !!state.restDays[d];
         const s = sumArr(state.days[d]);
+        const target = getTargetForSlot(d);
         let cls = 'day-cell';
         let label = `${d}`;
-        if (s > 0) {
-          if (s >= d) {
+        if (isRest) {
+          cls += ' rest';
+          label = `${d}<small>0⏸</small>`;
+        } else if (s > 0) {
+          if (s >= target) {
             cls += ' done';
-            label = s > d ? `${d}<small>+${s - d}</small>` : `${d}<small>✓</small>`;
+            label = s > target ? `${d}<small>+${s - target}</small>` : `${d}<small>✓</small>`;
           } else {
             cls += ' partial';
-            label = `${d}<small>${s}/${d}</small>`;
+            label = `${d}<small>${s}/${target}</small>`;
           }
         } else if (d === cur) {
           cls += ' current';
@@ -858,7 +943,6 @@
       renderGrid();
     }
 
-    // Register Service Worker for PWA
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
